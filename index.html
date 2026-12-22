@@ -50,7 +50,7 @@
 </head>
 <body>
 
-  <iframe src="TEMPEL_WEB_APP_URL_APPS_SCRIPT_ANDA" allow="geolocation"></iframe>
+  <iframe src="https://google.com" allow="geolocation"></iframe>
 
   <!-- Banner Ajakan Instal Otomatis -->
   <div id="installBanner">
@@ -68,23 +68,24 @@
   </div>
 
   <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
+
     let deferredPrompt;
     const installBanner = document.getElementById('installBanner');
     const btnInstall = document.getElementById('btnInstall');
     const bannerDesc = document.getElementById('bannerDesc');
 
-    // Cek jika aplikasi sudah berjalan dalam mode terinstal (standalone)
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
 
     if (!isStandalone) {
-      // Tangkap event instalasi otomatis di Android Chrome
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredPrompt = e;
         installBanner.style.display = 'flex';
       });
 
-      // Deteksi khusus pengguna iPhone/iPad (iOS Safari)
       const isIos = /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
       if (isIos) {
         bannerDesc.innerHTML = 'Ketuk ikon <b>Bagikan (Share)</b> di bawah lalu pilih <b>Tambah ke Layar Utama</b>.';
@@ -93,7 +94,6 @@
       }
     }
 
-    // Eksekusi saat tombol PASANG ditekan
     btnInstall.addEventListener('click', async () => {
       if (deferredPrompt) {
         deferredPrompt.prompt();
