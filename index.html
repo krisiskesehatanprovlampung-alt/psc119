@@ -8,48 +8,51 @@
   <link rel="icon" type="image/jpeg" href="logo.png.jpeg">
   <link rel="apple-touch-icon" href="logo.png.jpeg">
   <style>
-    body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; font-family: Arial, sans-serif; }
-    iframe { width: 100%; height: 100%; border: none; }
-    
-    #installBanner {
-      display: none;
-      position: fixed;
-      bottom: 16px;
-      left: 16px;
-      right: 16px;
-      background: #ffffff;
-      border-radius: 14px;
-      padding: 14px 16px;
-      box-shadow: 0 6px 24px rgba(0,0,0,0.22);
-      border-left: 6px solid #00897b;
-      z-index: 9999;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      animation: slideUp 0.4s ease-out;
+    body { font-family: Arial, sans-serif; background: #f4f6f9; text-align: center; padding: 20px; margin: 0; }
+    .card { background: white; max-width: 400px; margin: auto; padding: 25px; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    .logo-header { width: 90px; height: 90px; border-radius: 20px; margin-bottom: 10px; object-fit: cover; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+    h2 { color: #d32f2f; margin: 5px 0; }
+    p { color: #555; font-size: 14px; margin-top: 0; }
+    input { width: 90%; padding: 12px; margin: 8px 0; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; }
+    .btn-panic {
+      width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(#ff5252, #b71c1c);
+      color: white; font-size: 20px; font-weight: bold; border: 8px solid #ffcdd2;
+      box-shadow: 0 8px 20px rgba(183,28,28,0.4); cursor: pointer; margin: 20px auto;
+      display: flex; align-items: center; justify-content: center; user-select: none;
+      transition: transform 0.2s;
     }
-    @keyframes slideUp {
-      from { transform: translateY(100px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
+    .btn-panic:active { transform: scale(0.95); background: #880e4f; }
+    #status { margin-top: 15px; font-weight: bold; color: #1976d2; line-height: 1.4; }
+    #installBanner {
+      display: none; position: fixed; bottom: 16px; left: 16px; right: 16px; background: #ffffff;
+      border-radius: 14px; padding: 14px 16px; box-shadow: 0 6px 24px rgba(0,0,0,0.22);
+      border-left: 6px solid #00897b; z-index: 9999; align-items: center; justify-content: space-between; gap: 12px;
     }
     .banner-info { display: flex; align-items: center; gap: 10px; text-align: left; }
     .banner-info img { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; }
     .banner-text h4 { margin: 0 0 3px 0; font-size: 14px; color: #1b5e20; }
-    .banner-text p { margin: 0; font-size: 12px; color: #555; line-height: 1.3; }
-    .banner-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    #btnInstall {
-      background: #00897b; color: white; border: none; padding: 10px 14px;
-      border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer;
-    }
-    #btnClose {
-      background: transparent; border: none; color: #888; font-size: 18px;
-      padding: 4px 8px; cursor: pointer;
-    }
+    .banner-text p { margin: 0; font-size: 12px; color: #555; }
+    #btnInstall { background: #00897b; color: white; border: none; padding: 10px 14px; border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer; }
+    #btnClose { background: transparent; border: none; color: #888; font-size: 18px; padding: 4px 8px; cursor: pointer; }
   </style>
 </head>
 <body>
-
-  <iframe id="appFrame" allow="geolocation"></iframe>
+  <div class="card">
+    <img class="logo-header" src="logo.png.jpeg" alt="Logo PSC 119 Lampung">
+    <h2>🚨 PSC 119 LAMPUNG</h2>
+    <p>Layanan Gawat Darurat Terpadu</p>
+    
+    <input type="text" id="nama" placeholder="Nama Lengkap Pelapor" required>
+    <input type="tel" id="noWa" placeholder="Nomor WhatsApp Aktif (08...)" required>
+    
+    <div class="btn-panic" id="panicBtn" 
+         onmousedown="mulaiTahan()" onmouseup="batalTahan()" 
+         ontouchstart="mulaiTahan()" ontouchend="batalTahan()">
+      TEKAN & TAHAN<br>3 DETIK
+    </div>
+    
+    <div id="status">Pastikan GPS/Lokasi HP Anda aktif</div>
+  </div>
 
   <div id="installBanner">
     <div class="banner-info">
@@ -59,58 +62,94 @@
         <p id="bannerDesc">Akses cepat tombol darurat dari layar utama HP Anda.</p>
       </div>
     </div>
-    <div class="banner-actions">
+    <div style="display:flex; align-items:center; gap:6px;">
       <button id="btnInstall">📲 PASANG</button>
-      <button id="btnClose" onclick="tutupBanner()">✕</button>
+      <button id="btnClose" onclick="document.getElementById('installBanner').style.display='none'">✕</button>
     </div>
   </div>
 
   <script>
-    var domainScript = "https://script." + "google." + "com/macros/s/";
-    var idDeployment = "AKfycbwVsw5PoYSqGMqbQXZ6juCZ4xasLE_gQoO1GDmJv-gJa1aMIc6x_NMqQjdpxrsLwDOenw";
-    document.getElementById('appFrame').src = domainScript + idDeployment + "/exec";
+    // TEMPEL WEB APP URL ANDA DI BAWAH INI
+    var webAppUrl = "https://script.google.com/macros/s/AKfycbwVsw5PoYSqGMqbQXZ6juCZ4xasLE_gQoO1GDmJv-gJa1aMIc6x_NMqQjdpxrsLwDOenw/exec";
 
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js');
+    window.onload = function() {
+      if(localStorage.getItem('psc_nama')) document.getElementById('nama').value = localStorage.getItem('psc_nama');
+      if(localStorage.getItem('psc_wa')) document.getElementById('noWa').value = localStorage.getItem('psc_wa');
+    };
+
+    var timer;
+    function mulaiTahan() {
+      var nama = document.getElementById('nama').value.trim();
+      var noWa = document.getElementById('noWa').value.trim();
+      if (!nama || !noWa) {
+        alert('Mohon isi Nama dan Nomor WhatsApp Anda terlebih dahulu!');
+        return;
+      }
+      document.getElementById('status').innerText = 'Menahan... (3 detik)';
+      timer = setTimeout(kirimSinyal, 3000);
     }
 
-    let deferredPrompt;
-    const installBanner = document.getElementById('installBanner');
-    const btnInstall = document.getElementById('btnInstall');
-    const bannerDesc = document.getElementById('bannerDesc');
-
-    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
-
-    if (!isStandalone) {
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredPrompt = e;
-        installBanner.style.display = 'flex';
-      });
-
-      const isIos = /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
-      if (isIos) {
-        bannerDesc.innerHTML = 'Ketuk ikon <b>Bagikan (Share)</b> di bawah lalu pilih <b>Tambah ke Layar Utama</b>.';
-        btnInstall.style.display = 'none';
-        installBanner.style.display = 'flex';
+    function batalTahan() {
+      clearTimeout(timer);
+      if (document.getElementById('status').innerText.includes('Menahan')) {
+        document.getElementById('status').innerText = 'Dibatalkan. Tahan tombol selama 3 detik penuh.';
       }
     }
 
-    btnInstall.addEventListener('click', async () => {
+    function kirimSinyal() {
+      var nama = document.getElementById('nama').value.trim();
+      var noWa = document.getElementById('noWa').value.trim();
+      localStorage.setItem('psc_nama', nama);
+      localStorage.setItem('psc_wa', noWa);
+
+      document.getElementById('status').innerText = '📡 Mengunci lokasi GPS Anda...';
+      
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(function(pos) {
+          var payload = {
+            nama: nama,
+            noWa: noWa,
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude
+          };
+          document.getElementById('status').innerText = '⏳ Mengirim sinyal ke Command Center...';
+          
+          fetch(webAppUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          }).then(function() {
+            document.getElementById('status').style.color = '#2e7d32';
+            document.getElementById('status').innerHTML = '✅ SINYAL DARURAT TERKIRIM!<br>Operator Provinsi Lampung segera menghubungi Anda.';
+          }).catch(function() {
+            alert('Gagal mengirim sinyal. Periksa koneksi internet Anda.');
+          });
+        }, function() {
+          alert('Gagal mengambil lokasi! Pastikan izin Lokasi (GPS) di HP diaktifkan.');
+        }, { enableHighAccuracy: true });
+      } else {
+        alert('HP Anda tidak mendukung GPS.');
+      }
+    }
+
+    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js'); }
+    let deferredPrompt;
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+    if (!isStandalone) {
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault(); deferredPrompt = e;
+        document.getElementById('installBanner').style.display = 'flex';
+      });
+    }
+    document.getElementById('btnInstall').addEventListener('click', async () => {
       if (deferredPrompt) {
         deferredPrompt.prompt();
         const { outcome } = await deferredPrompt.userChoice;
-        if (outcome === 'accepted') {
-          installBanner.style.display = 'none';
-        }
+        if (outcome === 'accepted') document.getElementById('installBanner').style.display = 'none';
         deferredPrompt = null;
       }
     });
-
-    function tutupBanner() {
-      installBanner.style.display = 'none';
-    }
   </script>
-
 </body>
 </html>
