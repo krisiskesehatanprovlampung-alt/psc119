@@ -8,11 +8,107 @@
   <link rel="icon" type="image/jpeg" href="logo.png.jpeg">
   <link rel="apple-touch-icon" href="logo.png.jpeg">
   <style>
-    body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+    body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; font-family: Arial, sans-serif; }
     iframe { width: 100%; height: 100%; border: none; }
+    
+    /* Gaya Banner Instalasi Otomatis */
+    #installBanner {
+      display: none;
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      right: 16px;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.22);
+      border-left: 6px solid #00897b;
+      z-index: 9999;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      animation: slideUp 0.4s ease-out;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .banner-info { display: flex; align-items: center; gap: 10px; text-align: left; }
+    .banner-info img { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; }
+    .banner-text h4 { margin: 0 0 3px 0; font-size: 14px; color: #1b5e20; }
+    .banner-text p { margin: 0; font-size: 12px; color: #555; line-height: 1.3; }
+    .banner-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    #btnInstall {
+      background: #00897b; color: white; border: none; padding: 10px 14px;
+      border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer;
+    }
+    #btnClose {
+      background: transparent; border: none; color: #888; font-size: 18px;
+      padding: 4px 8px; cursor: pointer;
+    }
   </style>
 </head>
 <body>
-  <iframe src="https://script.google.com/macros/s/AKfycbwVsw5PoYSqGMqbQXZ6juCZ4xasLE_gQoO1GDmJv-gJa1aMIc6x_NMqQjdpxrsLwDOenw/exec" allow="geolocation"></iframe>
+
+  <iframe src="TEMPEL_WEB_APP_URL_APPS_SCRIPT_ANDA" allow="geolocation"></iframe>
+
+  <!-- Banner Ajakan Instal Otomatis -->
+  <div id="installBanner">
+    <div class="banner-info">
+      <img src="logo.png.jpeg" alt="Logo PSC 119">
+      <div class="banner-text">
+        <h4>Pasang PSC 119 Lampung</h4>
+        <p id="bannerDesc">Akses cepat tombol darurat dari layar utama HP Anda.</p>
+      </div>
+    </div>
+    <div class="banner-actions">
+      <button id="btnInstall">📲 PASANG</button>
+      <button id="btnClose" onclick="tutupBanner()">✕</button>
+    </div>
+  </div>
+
+  <script>
+    let deferredPrompt;
+    const installBanner = document.getElementById('installBanner');
+    const btnInstall = document.getElementById('btnInstall');
+    const bannerDesc = document.getElementById('bannerDesc');
+
+    // Cek jika aplikasi sudah berjalan dalam mode terinstal (standalone)
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+
+    if (!isStandalone) {
+      // Tangkap event instalasi otomatis di Android Chrome
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBanner.style.display = 'flex';
+      });
+
+      // Deteksi khusus pengguna iPhone/iPad (iOS Safari)
+      const isIos = /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
+      if (isIos) {
+        bannerDesc.innerHTML = 'Ketuk ikon <b>Bagikan (Share)</b> di bawah lalu pilih <b>Tambah ke Layar Utama</b>.';
+        btnInstall.style.display = 'none';
+        installBanner.style.display = 'flex';
+      }
+    }
+
+    // Eksekusi saat tombol PASANG ditekan
+    btnInstall.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          installBanner.style.display = 'none';
+        }
+        deferredPrompt = null;
+      }
+    });
+
+    function tutupBanner() {
+      installBanner.style.display = 'none';
+    }
+  </script>
+
 </body>
 </html>
