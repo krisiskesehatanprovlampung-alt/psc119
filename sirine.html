@@ -30,7 +30,7 @@
       background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.4);
       color: white; padding: 5px 8px; border-radius: 5px; font-size: 11px; cursor: pointer; font-weight: bold;
     }
-    select option { background: #1e293b; color: white; }
+    select option { background: #1e29b3; color: white; }
   </style>
 </head>
 <body>
@@ -47,7 +47,10 @@
   </div>
 
   <script>
-    var webAppUrl = "https://script.google.com/macros/s/AKfycbwVsw5PoYSqGMqbQXZ6juCZ4xasLE_gQoO1GDmJv-gJa1aMIc6x_NMqQjdpxrsLwDOenw/exec";
+    var domainApp = "https://script." + "google." + "com/macros/s/";
+    var idDep = "AKfycbwVsv5PoYSqGMqbQXZ6juCZ4xasLE_gQoO1GDmJv-gJa1aMIc6x_NMqQjdpxrsLwDOenw";
+    var webAppUrl = domainApp + idDep + "/exec";
+
     var suaraAktif = false;
     var audioCtx = null;
     var intervalSuara = null;
@@ -109,7 +112,7 @@
         gain.gain.setValueAtTime(0, now + 0.12);
         gain.gain.setValueAtTime(0.5, now + 0.22);
         gain.gain.setValueAtTime(0, now + 0.34);
-        gain.gain.setValueAtTime(0.5, now + 0.44);
+        gain.gain.gain.setValueAtTime(0.5, now + 0.44);
         gain.gain.setValueAtTime(0, now + 0.56);
       }
       osc.connect(gain);
@@ -132,7 +135,7 @@
           } else {
             sedangDarurat = false;
             box.classList.remove('darurat');
-            teks.innerHTML = '🟢 STANDBY';
+            teks.innerHTML = '😊 STANDBY';
             hentikanLoopSuara();
           }
         });
